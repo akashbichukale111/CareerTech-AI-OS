@@ -1,0 +1,18 @@
+{
+  "name": "CareerTech AI OS",
+  "short_name": "CareerTech",
+  "description": "One Connected AI-Powered CareerTech Platform — Discover, Build, Position, Showcase, Grow.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f1edff",
+  "theme_color": "#6d28d9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

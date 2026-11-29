@@ -6,14 +6,28 @@
 
 :root { color-scheme: light; }
 
-html { scroll-padding-top: 5rem; }
+html {
+  scroll-padding-top: 5rem;
+  overflow-x: clip;
+}
 
 body {
   @apply bg-lavender-100 font-sans text-ink antialiased;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
   background-image:
     radial-gradient(900px 500px at 12% -10%, rgba(155, 107, 255, 0.22), transparent 60%),
     radial-gradient(700px 480px at 100% 0%, rgba(124, 58, 237, 0.12), transparent 55%);
   background-attachment: fixed;
+}
+
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
 }
 
 h1, h2, h3, h4 { @apply font-display tracking-tight; }

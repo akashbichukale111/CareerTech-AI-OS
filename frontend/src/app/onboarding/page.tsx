@@ -80,7 +80,7 @@ function OnboardingInner() {
         skills: selectedSkills.map((id) => ({ id, level: 3, source: 'self_reported' })),
         interests: selectedInterests,
       });
-      router.push('/clarity');
+      router.push('/');
     } catch (err) {
       setError(toUserMessage(err));
     } finally {

@@ -52,6 +52,7 @@ export default function SignUpPage() {
             purpose: res.purpose,
             deliveryMode: res.deliveryMode,
             devOtpPreview: res.devOtpPreview ?? null,
+            challengeToken: (res as { challengeToken?: string | null }).challengeToken ?? null,
             expiresInSeconds: res.expiresInSeconds,
             cooldownSeconds: res.cooldownSeconds,
             fullName: nameTrim,

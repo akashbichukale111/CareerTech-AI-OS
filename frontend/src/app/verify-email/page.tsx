@@ -70,12 +70,13 @@ function VerifyEmailInner() {
       } as any);
       try {
         window.localStorage.setItem('clarity.access_token', res.accessToken);
+        if (res.displayName) window.localStorage.setItem('clarity.display_name', res.displayName);
         window.sessionStorage.removeItem('careertech.otp_meta');
       } catch { /* ignore */ }
       if (!res.onboardingCompleted) {
         router.push('/onboarding');
       } else {
-        router.push('/clarity');
+        router.push('/');
       }
     } catch (err) {
       setError(toUserMessage(err));
@@ -96,13 +97,20 @@ function VerifyEmailInner() {
         fullName: meta?.fullName,
         consentAccepted: true,
       });
-      setMeta((prev) => ({
-        email: res.email,
-        purpose: res.purpose,
-        deliveryMode: res.deliveryMode,
-        devOtpPreview: res.devOtpPreview ?? null,
-        fullName: prev?.fullName,
-      }));
+      setMeta((prev) => {
+        const next: OtpMeta = {
+          email: res.email,
+          purpose: res.purpose,
+          deliveryMode: res.deliveryMode,
+          devOtpPreview: res.devOtpPreview ?? null,
+          challengeToken: (res as { challengeToken?: string | null }).challengeToken ?? null,
+          fullName: prev?.fullName,
+        };
+        try {
+          window.sessionStorage.setItem('careertech.otp_meta', JSON.stringify(next));
+        } catch { /* ignore */ }
+        return next;
+      });
       setCooldown(res.cooldownSeconds);
     } catch (err) {
       setError(toUserMessage(err));

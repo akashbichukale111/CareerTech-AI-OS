@@ -98,7 +98,7 @@ def request_email_otp(payload: OtpRequestDTO, db: Session = Depends(get_db)) -> 
         if existing_user is not None:
             raise AppError(409, "EMAIL_EXISTS", "An account with this email already exists. Please sign in instead.")
     else:
-        if (existing_user is None or not existing_user.is_active) and not os.environ.get("VERCEL"):
+        if existing_user is None or not existing_user.is_active:
             raise AppError(404, "ACCOUNT_NOT_FOUND", "No account found for this email. Please create an account first.")
 
     # Enforce resend cooldown

@@ -52,13 +52,32 @@ export function HomePage() {
   useEffect(() => {
     const cfg = readConfig();
     if (cfg.mode !== 'live') return;
+    try {
+      const tok = window.localStorage.getItem('clarity.access_token');
+      const cachedName = window.localStorage.getItem('clarity.display_name');
+      if (tok && cachedName) {
+        setAuthUser((prev) => prev ?? ({ displayName: cachedName } as ClarityProfile));
+      }
+    } catch { /* ignore */ }
     const client = createConfiguredClient({
       getAccessToken: () => (typeof window !== 'undefined' ? window.localStorage.getItem('clarity.access_token') : null),
     });
     client
       .getProfile()
-      .then((p) => setAuthUser(p))
-      .catch(() => setAuthUser(null));
+      .then((p) => {
+        setAuthUser(p);
+        try {
+          if (p?.displayName) window.localStorage.setItem('clarity.display_name', p.displayName);
+        } catch { /* ignore */ }
+      })
+      .catch(() => {
+        try {
+          const tok = window.localStorage.getItem('clarity.access_token');
+          if (!tok) setAuthUser(null);
+        } catch {
+          setAuthUser(null);
+        }
+      });
   }, []);
 
   async function handleSignOut() {
@@ -66,7 +85,10 @@ export function HomePage() {
       getAccessToken: () => (typeof window !== 'undefined' ? window.localStorage.getItem('clarity.access_token') : null),
     });
     try { await client.logout(); } catch { /* ignore */ }
-    try { window.localStorage.removeItem('clarity.access_token'); } catch { /* ignore */ }
+    try {
+      window.localStorage.removeItem('clarity.access_token');
+      window.localStorage.removeItem('clarity.display_name');
+    } catch { /* ignore */ }
     setAuthUser(null);
     showToast('Signed out successfully');
   }

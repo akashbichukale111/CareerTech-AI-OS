@@ -482,7 +482,7 @@ export function HomePage() {
                   <li>Degree Guidance</li>
                   <li>Career Exploration</li>
                 </ul>
-                <Link className="btn" href="/clarity/discovery">
+                <Link className="btn" href="/programs/school-career">
                   Explore Program
                 </Link>
               </div>

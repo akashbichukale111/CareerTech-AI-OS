@@ -409,7 +409,7 @@ The platform uses a modular architecture with reusable services and shared data 
 | 01 | Career Clarity Engine | Completed & Verified |
 | 02 | Professional Positioning Engine | Completed & Verified |
 | 03 | Digital Visibility Engine | Completed & Verified |
-| 04 | Six Career & Organization Programs | Programs 01 (School Career) & 02 (Graduate Career Launch) Completed & Verified · Programs 03–06 Homepage Cards Live |
+| 04 | Six Career & Organization Programs | Programs 01, 02 & 03 Completed & Verified · B2B Programs 04–06 Homepage Cards Live |
 | 05 | Expert-Led Services | Planned |
 | 06 | Organization Admin & Multi-Tenant Platform | Planned |
 | 07 | B2B Reports & Analytics | Planned |

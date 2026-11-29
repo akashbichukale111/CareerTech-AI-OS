@@ -548,7 +548,7 @@ export function HomePage() {
                   <li>Professional Growth</li>
                   <li>Founder Clarity</li>
                 </ul>
-                <Link className="btn" href="/clarity/transition">
+                <Link className="btn" href="/programs/professional-founder-growth">
                   Explore Program
                 </Link>
               </div>

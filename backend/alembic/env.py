@@ -8,6 +8,7 @@ import app.db.models  # noqa: F401
 import app.modules.positioning.models  # noqa: F401
 import app.modules.visibility.models  # noqa: F401
 import app.modules.school_career.models  # noqa: F401
+import app.modules.graduate_launch.models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

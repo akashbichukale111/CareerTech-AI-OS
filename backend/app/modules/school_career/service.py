@@ -121,7 +121,7 @@ def get_student_dashboard(db: Session, user: User) -> dict:
     student = get_student_profile(db, user)
     if student is None:
         return {
-            "user": {"displayName": base_profile.display_name, "email": base_profile.email},
+            "user": {"displayName": base_profile.display_name, "email": user.email},
             "student": None,
             "activities": [],
             "reports": [],
@@ -155,7 +155,7 @@ def get_student_dashboard(db: Session, user: User) -> dict:
     discovery_pct = round((len(completed_keys) / total_activities) * 100) if total_activities else 0
 
     return {
-        "user": {"displayName": base_profile.display_name, "email": base_profile.email},
+        "user": {"displayName": base_profile.display_name, "email": user.email},
         "student": _student_to_dict(student),
         "activities": [
             {

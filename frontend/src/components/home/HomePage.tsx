@@ -526,7 +526,7 @@ export function HomePage() {
                   <li>Job Preparation</li>
                   <li>Career Launch Roadmap</li>
                 </ul>
-                <Link className="btn" href="/positioning">
+                <Link className="btn" href="/programs/graduate-career-launch">
                   Explore Program
                 </Link>
               </div>

@@ -6,6 +6,7 @@ from app.api.v1 import agents, auth, clarity, knowledge
 from app.modules.positioning.router import router as positioning_router
 from app.modules.visibility.router import router as visibility_router
 from app.modules.school_career.router import router as school_career_router
+from app.modules.graduate_launch.router import router as graduate_launch_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
@@ -56,6 +57,7 @@ app.include_router(knowledge.router, prefix="/api/v1")
 app.include_router(positioning_router, prefix="/api/v1")
 app.include_router(visibility_router, prefix="/api/v1")
 app.include_router(school_career_router, prefix="/api/v1")
+app.include_router(graduate_launch_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["Health"])

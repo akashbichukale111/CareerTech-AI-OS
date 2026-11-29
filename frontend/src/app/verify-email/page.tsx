@@ -13,6 +13,7 @@ interface OtpMeta {
   purpose: OtpPurpose;
   deliveryMode: 'smtp' | 'development_preview';
   devOtpPreview?: string | null;
+  challengeToken?: string | null;
   expiresInSeconds?: number;
   cooldownSeconds?: number;
   fullName?: string;
@@ -61,7 +62,12 @@ function VerifyEmailInner() {
     setLoading(true);
     try {
       const client = createConfiguredClient();
-      const res = await client.verifyOtp({ email, code: cleaned, purpose });
+      const res = await client.verifyOtp({
+        email,
+        code: cleaned,
+        purpose,
+        challengeToken: meta?.challengeToken ?? undefined,
+      } as any);
       try {
         window.localStorage.setItem('clarity.access_token', res.accessToken);
         window.sessionStorage.removeItem('careertech.otp_meta');

@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import os
 import uuid
 from fastapi import Cookie, Depends, Header
 import jwt
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.security import decode_access_token, hash_session_token
-from app.db.models import User, UserSession
+from app.db.models import CareerProfile, Tenant, User, UserSession
 from app.db.session import get_db
 
 
@@ -35,6 +36,34 @@ def get_current_session_and_user(
         except (jwt.PyJWTError, KeyError, ValueError):
             raise AppError(401, "INVALID_TOKEN", "Invalid or expired access token.")
         user = db.scalar(select(User).where(User.id == user_id, User.is_active.is_(True)))
+        if user is None and os.environ.get("VERCEL") and payload.get("email"):
+            # Rehydrate verified JWT user into ephemeral serverless /tmp SQLite
+            email_val = str(payload["email"]).lower().strip()
+            existing_by_email = db.scalar(select(User).where(User.email == email_val))
+            if existing_by_email is not None:
+                user = existing_by_email
+            else:
+                tenant = db.scalar(select(Tenant).where(Tenant.slug == "b2c-default"))
+                tenant_id = uuid.UUID(payload["tenant_id"]) if payload.get("tenant_id") else (tenant.id if tenant else None)
+                user = User(
+                    id=user_id,
+                    email=email_val,
+                    password_hash="jwt-rehydrated",
+                    tenant_id=tenant_id,
+                    consent_accepted=True,
+                    is_active=True,
+                )
+                db.add(user)
+                db.flush()
+                db.add(
+                    CareerProfile(
+                        user_id=user.id,
+                        display_name=email_val.split("@")[0].replace(".", " ").title(),
+                        onboarding_completed=True,
+                    )
+                )
+                db.commit()
+                db.refresh(user)
         if user is None:
             raise AppError(401, "USER_NOT_FOUND", "Authenticated user not found.")
         return user, None

@@ -50,12 +50,14 @@ class OtpRequestResponseDTO(CamelModel):
     cooldown_seconds: int
     delivery_mode: Literal["smtp", "development_preview"]
     dev_otp_preview: str | None = None
+    challenge_token: str | None = None
 
 
 class OtpVerifyRequestDTO(CamelModel):
     email: EmailStr
     code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
     purpose: Literal["signup", "signin"] = "signin"
+    challenge_token: str | None = None
 
 
 class UserSessionDTO(CamelModel):

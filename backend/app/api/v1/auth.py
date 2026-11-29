@@ -1,10 +1,12 @@
 from datetime import datetime, timedelta, timezone
+import os
 import secrets
 import urllib.parse
 import uuid
 from fastapi import APIRouter, Cookie, Depends, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
 import httpx
+import jwt
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
@@ -73,7 +75,7 @@ def _create_user_session(db: Session, user: User, request: Request, response: Re
         key=settings.session_cookie_name,
         value=raw_token,
         httponly=True,
-        samesite="lax",
+        samesite="none" if settings.session_cookie_secure else "lax",
         secure=settings.session_cookie_secure,
         max_age=settings.jwt_expire_minutes * 60,
         path="/",
@@ -139,6 +141,18 @@ def request_email_otp(payload: OtpRequestDTO, db: Session = Depends(get_db)) -> 
     )
     db.commit()
 
+    challenge_token = jwt.encode(
+        {
+            "email": email,
+            "purpose": payload.purpose,
+            "code_hash": challenge.code_hash,
+            "full_name": payload.full_name,
+            "exp": int((now + timedelta(minutes=settings.otp_expire_minutes)).timestamp()),
+        },
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+
     return OtpRequestResponseDTO(
         message="Verification code sent to your email." if delivery_mode == "smtp" else "Development email delivery mode: verification code generated.",
         email=email,
@@ -147,6 +161,7 @@ def request_email_otp(payload: OtpRequestDTO, db: Session = Depends(get_db)) -> 
         cooldown_seconds=settings.otp_resend_cooldown_seconds,
         delivery_mode=delivery_mode,  # type: ignore[arg-type]
         dev_otp_preview=dev_preview,
+        challenge_token=challenge_token,
     )
 
 
@@ -157,6 +172,7 @@ def verify_email_otp(
     response: Response,
     db: Session = Depends(get_db),
 ) -> AuthResponse:
+    settings = get_settings()
     email = payload.email.lower().strip()
     now = datetime.now(timezone.utc)
 
@@ -165,22 +181,38 @@ def verify_email_otp(
         .where(OtpChallenge.email == email, OtpChallenge.purpose == payload.purpose, OtpChallenge.consumed_at.is_(None))
         .order_by(desc(OtpChallenge.created_at))
     )
+    pending_full_name: str | None = None
     if challenge is None:
-        raise AppError(404, "OTP_NOT_FOUND", "No active verification challenge found. Please request a new code.")
+        # Cross-container fallback on serverless deployments using signed challenge_token
+        if payload.challenge_token:
+            try:
+                ct = jwt.decode(payload.challenge_token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
+                if ct.get("email") != email or ct.get("purpose") != payload.purpose:
+                    raise AppError(404, "OTP_NOT_FOUND", "No active verification challenge found. Please request a new code.")
+                if not verify_otp_hash(email, payload.code.strip(), str(ct.get("code_hash") or "")):
+                    raise AppError(401, "INVALID_OTP", "Incorrect verification code.")
+                pending_full_name = ct.get("full_name")
+            except jwt.ExpiredSignatureError:
+                raise AppError(410, "OTP_EXPIRED", "Verification code has expired. Please request a new code.")
+            except jwt.PyJWTError:
+                raise AppError(404, "OTP_NOT_FOUND", "No active verification challenge found. Please request a new code.")
+        else:
+            raise AppError(404, "OTP_NOT_FOUND", "No active verification challenge found. Please request a new code.")
+    else:
+        if _aware(challenge.expires_at) <= now:
+            raise AppError(410, "OTP_EXPIRED", "Verification code has expired. Please request a new code.")
 
-    if _aware(challenge.expires_at) <= now:
-        raise AppError(410, "OTP_EXPIRED", "Verification code has expired. Please request a new code.")
+        if challenge.attempts >= challenge.max_attempts:
+            raise AppError(429, "OTP_LOCKED", "Too many failed attempts. Please request a new verification code.")
 
-    if challenge.attempts >= challenge.max_attempts:
-        raise AppError(429, "OTP_LOCKED", "Too many failed attempts. Please request a new verification code.")
+        if not verify_otp_hash(email, payload.code.strip(), challenge.code_hash):
+            challenge.attempts += 1
+            remaining = max(0, challenge.max_attempts - challenge.attempts)
+            db.commit()
+            raise AppError(401, "INVALID_OTP", f"Incorrect verification code. {remaining} attempt(s) remaining.")
 
-    if not verify_otp_hash(email, payload.code.strip(), challenge.code_hash):
-        challenge.attempts += 1
-        remaining = max(0, challenge.max_attempts - challenge.attempts)
-        db.commit()
-        raise AppError(401, "INVALID_OTP", f"Incorrect verification code. {remaining} attempt(s) remaining.")
-
-    challenge.consumed_at = now
+        challenge.consumed_at = now
+        pending_full_name = challenge.pending_full_name
 
     if payload.purpose == "signup":
         existing = db.scalar(select(User).where(User.email == email))
@@ -201,7 +233,7 @@ def verify_email_otp(
         profile = CareerProfile(
             user_id=user.id,
             tenant_id=user.tenant_id,
-            display_name=(challenge.pending_full_name or email.split("@")[0]).strip(),
+            display_name=(pending_full_name or email.split("@")[0]).strip(),
             onboarding_completed=False,
             preferences={},
         )
@@ -210,6 +242,18 @@ def verify_email_otp(
         log_audit(db, user_id=user.id, action="user.signed_up_otp", resource_type="user", resource_id=str(user.id))
     else:
         user = db.scalar(select(User).where(User.email == email, User.is_active.is_(True)))
+        if user is None and os.environ.get("VERCEL"):
+            tenant = db.scalar(select(Tenant).where(Tenant.slug == "b2c-default"))
+            user = User(
+                tenant_id=tenant.id if tenant else None,
+                email=email,
+                password_hash=hash_password(secrets.token_urlsafe(32)),
+                is_active=True,
+                email_verified_at=now,
+                consent_accepted_at=now,
+            )
+            db.add(user)
+            db.flush()
         if user is None:
             raise AppError(404, "ACCOUNT_NOT_FOUND", "Account not found.")
         if user.email_verified_at is None:

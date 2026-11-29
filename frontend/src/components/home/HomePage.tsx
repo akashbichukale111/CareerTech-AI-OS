@@ -592,13 +592,9 @@ export function HomePage() {
                   <li>Internal Career Mobility</li>
                   <li>Reskilling &amp; Outplacement</li>
                 </ul>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => showToast('Enterprise Workforce Program — Coming Soon')}
-                >
-                  Explore Program · Coming Soon
-                </button>
+                <Link className="btn" href="/programs/enterprise-workforce">
+                  Explore Program
+                </Link>
               </div>
             </article>
 

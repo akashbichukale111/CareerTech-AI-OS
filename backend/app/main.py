@@ -9,6 +9,7 @@ from app.modules.school_career.router import router as school_career_router
 from app.modules.graduate_launch.router import router as graduate_launch_router
 from app.modules.founder_growth.router import router as founder_growth_router
 from app.modules.institutions.router import router as institutions_router
+from app.modules.enterprise_workforce.router import router as enterprise_workforce_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
@@ -62,6 +63,7 @@ app.include_router(school_career_router, prefix="/api/v1")
 app.include_router(graduate_launch_router, prefix="/api/v1")
 app.include_router(founder_growth_router, prefix="/api/v1")
 app.include_router(institutions_router, prefix="/api/v1")
+app.include_router(enterprise_workforce_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["Health"])

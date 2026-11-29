@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: careertech_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-careertech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-careertech_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-careertech_clarity}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-careertech} -d ${POSTGRES_DB:-careertech_clarity}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: careertech_backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-careertech}:${POSTGRES_PASSWORD:-careertech_dev_pw}@postgres:5432/${POSTGRES_DB:-careertech_clarity}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-this-in-production-min-32-chars}
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ALLOW_DEMO_USER: ${ALLOW_DEMO_USER:-true}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_CLARITY_API_MODE: live
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+        NEXT_PUBLIC_HOME_URL: /
+    container_name: careertech_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

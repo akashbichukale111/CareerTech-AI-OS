@@ -1,0 +1,25 @@
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/plus-jakarta-sans';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+
+html { scroll-padding-top: 5rem; }
+
+body {
+  @apply bg-lavender-100 font-sans text-ink antialiased;
+  background-image:
+    radial-gradient(900px 500px at 12% -10%, rgba(155, 107, 255, 0.22), transparent 60%),
+    radial-gradient(700px 480px at 100% 0%, rgba(124, 58, 237, 0.12), transparent 55%);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4 { @apply font-display tracking-tight; }
+
+:focus-visible { outline: 2px solid theme('colors.violet.600'); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

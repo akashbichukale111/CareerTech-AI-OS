@@ -570,13 +570,9 @@ export function HomePage() {
                   <li>Employability Programs</li>
                   <li>Institutional Analytics</li>
                 </ul>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => showToast('Educational Institutions Program — Coming Soon')}
-                >
-                  Explore Program · Coming Soon
-                </button>
+                <Link className="btn" href="/programs/educational-institutions">
+                  Explore Program
+                </Link>
               </div>
             </article>
 

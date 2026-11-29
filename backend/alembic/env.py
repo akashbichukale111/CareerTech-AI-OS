@@ -10,6 +10,7 @@ import app.modules.visibility.models  # noqa: F401
 import app.modules.school_career.models  # noqa: F401
 import app.modules.graduate_launch.models  # noqa: F401
 import app.modules.founder_growth.models  # noqa: F401
+import app.modules.institutions.models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

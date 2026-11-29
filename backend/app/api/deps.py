@@ -50,16 +50,19 @@ def get_current_session_and_user(
                     email=email_val,
                     password_hash="jwt-rehydrated",
                     tenant_id=tenant_id,
-                    consent_accepted=True,
                     is_active=True,
+                    email_verified_at=now,
+                    consent_accepted_at=now,
                 )
                 db.add(user)
                 db.flush()
                 db.add(
                     CareerProfile(
                         user_id=user.id,
+                        tenant_id=user.tenant_id,
                         display_name=email_val.split("@")[0].replace(".", " ").title(),
                         onboarding_completed=True,
+                        preferences={},
                     )
                 )
                 db.commit()

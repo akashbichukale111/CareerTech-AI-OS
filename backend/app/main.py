@@ -72,6 +72,9 @@ app.include_router(incubators_router, prefix="/api/v1")
 def health_check() -> dict:
     return {
         "status": "ok",
-        "module": "01-career-clarity-engine",
+        "module": "careertech-ai-os",
+        "db_mode": "sqlite" if settings.database_url.startswith("sqlite") else "postgresql",
         "llm_mode": "live" if settings.has_live_llm else "deterministic_fallback",
+        "assessment_methodology": settings.assessment_methodology,
+        "storage_backend": settings.storage_backend,
     }

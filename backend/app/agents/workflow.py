@@ -77,7 +77,7 @@ def _call_optional_llm(prompt: str, context_text: str, system_override: str | No
     full_user = f"User request: {prompt}\n\nGrounded User & System Context:\n{context_text}"
 
     providers_to_try: list[str] = []
-    if settings.llm_provider in ("groq", "gemini", "openai"):
+    if settings.llm_provider in ("groq", "gemini", "openai", "shakti_studio"):
         providers_to_try.append(settings.llm_provider)
     for p in ("groq", "gemini", "openai"):
         if p not in providers_to_try:
@@ -85,6 +85,12 @@ def _call_optional_llm(prompt: str, context_text: str, system_override: str | No
 
     for prov in providers_to_try:
         try:
+            if prov == "shakti_studio":
+                from app.agents.providers import call_shakti_studio
+
+                text = call_shakti_studio(system_msg, full_user)
+                if text:
+                    return text, f"live_llm:shakti_studio/{settings.shakti_studio_model}"
             if prov == "groq" and settings.groq_api_key:
                 resp = httpx.post(
                     "https://api.groq.com/openai/v1/chat/completions",

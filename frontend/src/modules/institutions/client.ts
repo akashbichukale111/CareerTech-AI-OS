@@ -214,4 +214,8 @@ export const institutionsApi = {
     const cfg = readConfig();
     return `${cfg.baseUrl}/api/v1/programs/institutions/${institutionId}/reports/export.csv`;
   },
+  exportPdfUrl: (institutionId: string) => {
+    const cfg = readConfig();
+    return `${cfg.baseUrl}/api/v1/programs/institutions/${institutionId}/reports/export.pdf`;
+  },
 };

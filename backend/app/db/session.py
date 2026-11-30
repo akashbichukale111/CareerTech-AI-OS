@@ -8,10 +8,16 @@ from app.core.config import get_settings
 def _build_engine():
     settings = get_settings()
     url = settings.database_url
-    connect_args = {}
     if url.startswith("sqlite"):
-        connect_args = {"check_same_thread": False}
-    engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
+        engine = create_engine(url, connect_args={"check_same_thread": False}, pool_pre_ping=True)
+    else:
+        engine = create_engine(
+            url,
+            pool_pre_ping=True,
+            pool_size=settings.db_pool_size,
+            max_overflow=settings.db_max_overflow,
+            pool_timeout=settings.db_pool_timeout,
+        )
 
     if url.startswith("sqlite"):
         @event.listens_for(engine, "connect")

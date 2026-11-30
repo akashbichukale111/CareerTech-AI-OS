@@ -187,4 +187,8 @@ export const enterpriseApi = {
     const cfg = readConfig();
     return `${cfg.baseUrl}/api/v1/programs/enterprise-workforce/${orgId}/reports/export.csv`;
   },
+  exportPdfUrl: (orgId: string) => {
+    const cfg = readConfig();
+    return `${cfg.baseUrl}/api/v1/programs/enterprise-workforce/${orgId}/reports/export.pdf`;
+  },
 };

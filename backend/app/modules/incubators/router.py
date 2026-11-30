@@ -115,6 +115,19 @@ def export_csv(incubator_id: str, user: User = Depends(get_current_user), db: Se
     )
 
 
+@router.get("/{incubator_id}/reports/export.pdf")
+def export_pdf(incubator_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Response:
+    from app.services.pdf_report_service import generate_incubator_pdf
+
+    service._require_membership(db, user, incubator_id, service.MANAGER_ROLES)
+    pdf_bytes = generate_incubator_pdf(db, user, incubator_id)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="incubator-report.pdf"'},
+    )
+
+
 @router.post("/{incubator_id}/copilot")
 def query_copilot(incubator_id: str, payload: IncubatorCopilotRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
     return agents.ask_incubator_copilot(db, user, incubator_id, payload.message)

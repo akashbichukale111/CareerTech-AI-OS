@@ -215,6 +215,23 @@ def export_csv_report(
     )
 
 
+@router.get("/{institution_id}/reports/export.pdf")
+def export_pdf_report(
+    institution_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    from app.services.pdf_report_service import generate_institution_pdf
+
+    service._require_membership(db, user, institution_id, service.STAFF_ROLES - {"faculty"})
+    pdf_bytes = generate_institution_pdf(db, user, institution_id)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="institution-report.pdf"'},
+    )
+
+
 @router.post("/{institution_id}/copilot")
 def query_copilot(
     institution_id: str,

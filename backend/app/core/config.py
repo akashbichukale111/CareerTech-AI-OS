@@ -20,6 +20,20 @@ class Settings(BaseSettings):
 
     # Database: PostgreSQL+pgvector in production/Docker; SQLite fallback for local dev/tests
     database_url: str = Field(default_factory=_default_db_url)
+    db_pool_size: int = Field(default=10)
+    db_max_overflow: int = Field(default=20)
+    db_pool_timeout: int = Field(default=30)
+
+    # Storage & Caching (extensible for Yotta S3-compatible object storage & Redis)
+    storage_backend: str = Field(default="local")  # "local" | "s3"
+    s3_endpoint_url: str | None = Field(default=None)
+    s3_bucket: str | None = Field(default=None)
+    s3_region: str = Field(default="in-west-1")
+    max_upload_mb: int = Field(default=10)
+    redis_url: str | None = Field(default=None)
+
+    # Assessment Methodology ("deterministic_v1" | "careerdon_pending")
+    assessment_methodology: str = Field(default="deterministic_v1")
 
     # Security & Auth (override via environment in production)
     jwt_secret_key: str = Field(default="dev-only-change-in-production-32bytes-min")
@@ -53,13 +67,16 @@ class Settings(BaseSettings):
     rate_limit_requests_per_minute: int = Field(default=120)
 
     # LLM Configuration (optional; deterministic fallback used when unset)
-    llm_provider: str = Field(default="none")  # "groq" | "gemini" | "openai" | "none"
+    llm_provider: str = Field(default="none")  # "groq" | "gemini" | "openai" | "shakti_studio" | "none"
     groq_api_key: str | None = Field(default=None)
     groq_model: str = Field(default="openai/gpt-oss-120b")
     openai_api_key: str | None = Field(default=None)
     openai_model: str = Field(default="gpt-4o-mini")
     gemini_api_key: str | None = Field(default=None)
     gemini_model: str = Field(default="gemini-2.0-flash")
+    shakti_studio_api_url: str | None = Field(default=None)
+    shakti_studio_api_key: str | None = Field(default=None)
+    shakti_studio_model: str | None = Field(default=None)
 
     # RAG Configuration
     rag_chunk_size: int = Field(default=500)

@@ -113,6 +113,23 @@ def submit_assessment_session(
     return submit_assessment(db, user, assessment_id)
 
 
+@router.get("/assessments/{assessment_id}/report.pdf")
+def export_assessment_pdf(
+    assessment_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from fastapi import Response
+    from app.services.pdf_report_service import generate_clarity_assessment_pdf
+
+    pdf_bytes = generate_clarity_assessment_pdf(db, user, assessment_id)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="career-clarity-report-{assessment_id[:8]}.pdf"'},
+    )
+
+
 @router.get("/career-matches", response_model=CareerMatchesResponseDTO)
 def read_career_matches(
     user: User = Depends(get_current_user), db: Session = Depends(get_db)

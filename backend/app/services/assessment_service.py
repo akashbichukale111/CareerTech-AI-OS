@@ -252,30 +252,10 @@ def submit_assessment(db: Session, user: User, session_id: str) -> AssessmentDTO
             field_errors=field_errors,
         )
 
-    dim_totals: dict[str, float] = defaultdict(float)
-    dim_max: dict[str, float] = defaultdict(float)
+    from app.services.assessment_methodology import get_methodology_adapter
 
-    for q in session.template.questions:
-        val = responses.get(q.question_key)
-        weights = q.scoring_weights or {}
-        if q.kind == "scale" and isinstance(val, (int, float)):
-            scale_max = float(q.scale_meta["max"]) if q.scale_meta else 5.0
-            for dim_key, w in weights.items():
-                dim_totals[dim_key] += float(val) * float(w)
-                dim_max[dim_key] += scale_max * float(w)
-        elif q.kind == "single_choice" and isinstance(val, str):
-            opt_weights = weights.get(val, {})
-            if isinstance(opt_weights, dict):
-                for dim_key, pts in opt_weights.items():
-                    dim_totals[dim_key] += float(pts)
-                    dim_max[dim_key] += 5.0
-        elif q.kind == "multi_choice" and isinstance(val, list):
-            for chosen in val:
-                opt_weights = weights.get(chosen, {})
-                if isinstance(opt_weights, dict):
-                    for dim_key, pts in opt_weights.items():
-                        dim_totals[dim_key] += float(pts)
-                        dim_max[dim_key] += 3.0
+    adapter = get_methodology_adapter()
+    dim_totals, dim_max, methodology_note = adapter.score(session.template.questions, responses)
 
     # Ensure every dimension has a sensible max
     dimensions: list[dict] = []
@@ -312,10 +292,7 @@ def submit_assessment(db: Session, user: User, session_id: str) -> AssessmentDTO
         session_id=session.id,
         dimensions=dimensions,
         summary=f"Strongest signals in {top_labels}.",
-        methodology=(
-            "Deterministic weighted scoring across your submitted responses. "
-            "This is a structured self-reflection tool, not a clinically validated psychometric instrument."
-        ),
+        methodology=methodology_note,
         generated_at=now,
     )
     db.add(result)

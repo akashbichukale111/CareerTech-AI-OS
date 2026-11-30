@@ -138,6 +138,19 @@ def export_csv(org_id: str, user: User = Depends(get_current_user), db: Session 
     )
 
 
+@router.get("/{org_id}/reports/export.pdf")
+def export_pdf(org_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Response:
+    from app.services.pdf_report_service import generate_enterprise_pdf
+
+    service._require_membership(db, user, org_id, service.HR_ROLES)
+    pdf_bytes = generate_enterprise_pdf(db, user, org_id)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="enterprise-workforce-report.pdf"'},
+    )
+
+
 @router.post("/{org_id}/copilot")
 def query_copilot(org_id: str, payload: EnterpriseCopilotRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
     return agents.ask_workforce_copilot(db, user, org_id, payload.message)

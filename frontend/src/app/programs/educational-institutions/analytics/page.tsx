@@ -18,11 +18,11 @@ export default function InstitutionAnalyticsPage() {
     })().catch(() => {});
   }, []);
 
-  async function downloadCsv() {
+  async function downloadFile(urlEndpoint: string, filename: string) {
     if (!dash) return;
     try {
       const token = window.localStorage.getItem('clarity.access_token');
-      const res = await fetch(institutionsApi.exportCsvUrl(dash.institution.id), {
+      const res = await fetch(urlEndpoint, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: 'include',
       });
@@ -31,10 +31,10 @@ export default function InstitutionAnalyticsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${dash.institution.slug}-report.csv`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success('CSV report downloaded');
+      toast.success(`Downloaded ${filename}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Export failed');
     }
@@ -51,13 +51,22 @@ export default function InstitutionAnalyticsPage() {
           <h2 className="font-display text-lg font-extrabold text-ink">{dash.institution.name} — Analytics &amp; Reports</h2>
           <p className="text-xs text-mute">Verified database metrics with transparent definitions and group-size privacy safeguards.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => void downloadCsv()}
-          className="inline-flex items-center gap-2 rounded-2xl bg-blue-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-800"
-        >
-          <Download className="h-4 w-4" aria-hidden /> Export CSV Report
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void downloadFile(institutionsApi.exportPdfUrl(dash.institution.id), `${dash.institution.slug}-report.pdf`)}
+            className="inline-flex items-center gap-2 rounded-2xl bg-indigo-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-800"
+          >
+            <Download className="h-4 w-4" aria-hidden /> Export PDF Report
+          </button>
+          <button
+            type="button"
+            onClick={() => void downloadFile(institutionsApi.exportCsvUrl(dash.institution.id), `${dash.institution.slug}-report.csv`)}
+            className="inline-flex items-center gap-2 rounded-2xl bg-blue-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-800"
+          >
+            <Download className="h-4 w-4" aria-hidden /> Export CSV Report
+          </button>
+        </div>
       </div>
 
       <section className="rounded-3xl border border-blue-900/10 bg-white p-6 shadow-xs">

@@ -158,4 +158,8 @@ export const incubatorsApi = {
     const cfg = readConfig();
     return `${cfg.baseUrl}/api/v1/programs/incubators/${id}/reports/export.csv`;
   },
+  exportPdfUrl: (id: string) => {
+    const cfg = readConfig();
+    return `${cfg.baseUrl}/api/v1/programs/incubators/${id}/reports/export.pdf`;
+  },
 };

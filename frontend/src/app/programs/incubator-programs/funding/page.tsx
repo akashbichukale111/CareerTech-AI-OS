@@ -20,11 +20,11 @@ export default function IncubatorFundingPage() {
     })().catch(() => {});
   }, []);
 
-  async function downloadCsv() {
+  async function downloadFile(urlEndpoint: string, filename: string) {
     if (!dash) return;
     try {
       const token = window.localStorage.getItem('clarity.access_token');
-      const res = await fetch(incubatorsApi.exportCsvUrl(dash.incubator.id), {
+      const res = await fetch(urlEndpoint, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: 'include',
       });
@@ -33,10 +33,10 @@ export default function IncubatorFundingPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${dash.incubator.slug}-report.csv`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success('Incubator CSV report downloaded');
+      toast.success(`Downloaded ${filename}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Export failed');
     }
@@ -53,13 +53,22 @@ export default function IncubatorFundingPage() {
           <h2 className="font-display text-lg font-extrabold text-ink">{dash.incubator.name} — Funding Readiness &amp; Reports</h2>
           <p className="text-xs text-mute">13-Section Investor Pitch Framework &amp; verified cohort reporting.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => void downloadCsv()}
-          className="inline-flex items-center gap-2 rounded-2xl bg-teal-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-teal-800"
-        >
-          <Download className="h-4 w-4" aria-hidden /> Export Cohort CSV
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void downloadFile(incubatorsApi.exportPdfUrl(dash.incubator.id), `${dash.incubator.slug}-report.pdf`)}
+            className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+          >
+            <Download className="h-4 w-4" aria-hidden /> Export Cohort PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => void downloadFile(incubatorsApi.exportCsvUrl(dash.incubator.id), `${dash.incubator.slug}-report.csv`)}
+            className="inline-flex items-center gap-2 rounded-2xl bg-teal-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-teal-800"
+          >
+            <Download className="h-4 w-4" aria-hidden /> Export Cohort CSV
+          </button>
+        </div>
       </div>
 
       <section className="rounded-3xl border border-teal-900/10 bg-white p-6 shadow-xs">

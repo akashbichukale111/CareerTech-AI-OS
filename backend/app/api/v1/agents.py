@@ -36,3 +36,10 @@ def review_run(
     db: Session = Depends(get_db),
 ) -> AgentRunDTO:
     return review_agent_run(db, user, run_id, payload)
+
+
+@router.get("/providers/health")
+def read_providers_health() -> dict:
+    from app.agents.providers import get_provider_health
+
+    return get_provider_health()

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Download } from 'lucide-react';
+import { readConfig } from '@/services/clarity';
 import type { Assessment } from '@/types/clarity';
 import { ASSESSMENT_META } from '@/types/clarity/ui';
 import { SkillRadarChart } from '@/components/clarity/SkillRadarChart';
@@ -39,6 +41,14 @@ export function ResultsView({ assessment, onReload }: { assessment: Assessment; 
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold text-ink">Your answers feed your career matches and skill gaps.</p>
         <div className="flex flex-wrap gap-2">
+          <a
+            href={`${readConfig().baseUrl}/api/v1/clarity/assessments/${assessment.id}/report.pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass('secondary', 'sm')}
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />Download PDF
+          </a>
           <Link href={`${CLARITY_BASE}/matches`} className={buttonClass('primary', 'sm')}>See career matches</Link>
           <Link href={`${CLARITY_BASE}/assessments`} className={buttonClass('secondary', 'sm')}>All assessments</Link>
         </div>

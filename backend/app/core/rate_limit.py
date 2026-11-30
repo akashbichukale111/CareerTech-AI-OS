@@ -6,29 +6,48 @@ from starlette.responses import JSONResponse
 
 from app.core.config import get_settings
 
+_RATE_LIMIT_LUA = """
+local current = redis.call('INCR', KEYS[1])
+if current == 1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+return current
+"""
+
+
+def get_redis_health() -> dict:
+    settings = get_settings()
+    if not settings.redis_url:
+        return {"configured": False, "status": "disabled_in_memory_fallback"}
+    try:
+        import redis
+
+        client = redis.Redis.from_url(settings.redis_url, decode_responses=True, socket_timeout=1.0)
+        pong = client.ping()
+        return {"configured": True, "status": "connected" if pong else "unreachable"}
+    except Exception as exc:
+        return {"configured": True, "status": "fallback_error", "detail": type(exc).__name__}
+
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    """Distributed Redis rate limiter when REDIS_URL is configured; in-memory sliding-window fallback otherwise."""
+    """Atomic Redis Lua-script rate limiter when REDIS_URL is configured; in-memory sliding-window fallback otherwise."""
 
     def __init__(self, app) -> None:
         super().__init__(app)
         self._buckets: dict[str, deque[float]] = defaultdict(deque)
         self._redis_client = None
-        self._redis_checked = False
 
     def _get_redis(self):
-        if self._redis_checked:
-            return self._redis_client
-        self._redis_checked = True
         settings = get_settings()
         if not settings.redis_url:
             return None
-        try:
-            import redis  # type: ignore[import-not-found]
+        if self._redis_client is None:
+            try:
+                import redis
 
-            self._redis_client = redis.Redis.from_url(settings.redis_url, decode_responses=True, socket_timeout=1.0)
-        except Exception:
-            self._redis_client = None
+                self._redis_client = redis.Redis.from_url(settings.redis_url, decode_responses=True, socket_timeout=1.0)
+            except Exception:
+                self._redis_client = None
         return self._redis_client
 
     async def dispatch(self, request: Request, call_next):
@@ -42,9 +61,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if r is not None:
             try:
                 key = f"rl:{client_ip}:{int(time.time() // 60)}"
-                count = r.incr(key)
-                if count == 1:
-                    r.expire(key, 65)
+                count = int(r.eval(_RATE_LIMIT_LUA, 1, key, 65))
                 if count > limit:
                     return JSONResponse(
                         status_code=429,
@@ -52,7 +69,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     )
                 return await call_next(request)
             except Exception:
-                pass  # Fallback safely to in-memory limiter if Redis is temporarily unreachable
+                self._redis_client = None  # Allow clean reconnect on next request
 
         now = time.monotonic()
         window_start = now - 60.0

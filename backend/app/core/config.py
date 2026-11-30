@@ -84,6 +84,16 @@ class Settings(BaseSettings):
     rag_embedding_dim: int = Field(default=128)
 
     @property
+    def is_production(self) -> bool:
+        return self.environment.strip().lower() in {"production", "prod"}
+
+    def validate_production_config(self) -> None:
+        if self.is_production and self.database_url.startswith("sqlite"):
+            raise RuntimeError(
+                "DATABASE_URL must point to PostgreSQL in production; ephemeral SQLite is not permitted."
+            )
+
+    @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 

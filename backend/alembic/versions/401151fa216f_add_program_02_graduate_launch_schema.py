@@ -80,9 +80,14 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_gl_roadmaps_graduate_id'), 'gl_roadmaps', ['graduate_id'], unique=False)
-    op.alter_column('pos_resume_versions', 'resume_id',
+    with op.batch_alter_table('pos_resume_versions') as batch_op:
+        batch_op.alter_column('resume_id',
                existing_type=sa.CHAR(length=32),
                nullable=True)
+    if op.get_bind().dialect.name != 'sqlite':
+        return_skip = False
+    else:
+        return
     op.alter_column('sc_classes', 'id',
                existing_type=sa.NUMERIC(),
                type_=sa.UUID(),

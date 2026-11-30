@@ -26,6 +26,7 @@ logger = get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    settings.validate_production_config()
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:

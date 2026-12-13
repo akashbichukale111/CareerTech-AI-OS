@@ -733,6 +733,23 @@ export function ArchitectureShowcase() {
             </span>{' '}
             <span className="font-mono text-indigo-800">{selectedClass.relations}</span>
           </div>
+
+          {/* Visual UML Class Diagram Image */}
+          <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div className="mb-2 flex items-center justify-between text-xs text-slate-600">
+              <span className="font-semibold text-slate-800">
+                Visual UML Class Diagram — CareerTech AI OS
+              </span>
+              <span className="rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                Full Architecture View
+              </span>
+            </div>
+            <img
+              src="/images/architecture/class-diagram.jpg"
+              alt="CareerTech AI OS UML Class Diagram"
+              className="w-full h-auto rounded-lg border border-slate-100 object-contain"
+            />
+          </div>
         </div>
       </div>
 
@@ -844,6 +861,23 @@ export function ArchitectureShowcase() {
             <span className="font-mono text-teal-800">
               {selectedErd.links.join('  |  ')}
             </span>
+          </div>
+
+          {/* Visual ER Diagram Image */}
+          <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div className="mb-2 flex items-center justify-between text-xs text-slate-600">
+              <span className="font-semibold text-slate-800">
+                Visual Conceptual ER Diagram — CareerTech AI OS
+              </span>
+              <span className="rounded bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-700">
+                Entity Relationships &amp; Cardinality
+              </span>
+            </div>
+            <img
+              src="/images/architecture/er-diagram.jpg"
+              alt="CareerTech AI OS Conceptual ER Diagram"
+              className="w-full h-auto rounded-lg border border-slate-100 object-contain"
+            />
           </div>
         </div>
       </div>

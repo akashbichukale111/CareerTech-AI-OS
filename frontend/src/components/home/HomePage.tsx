@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { createConfiguredClient, readConfig } from '@/services/clarity';
 import type { ClarityProfile } from '@/types/clarity';
+import { ArchitectureShowcase } from './ArchitectureShowcase';
 import './HomePage.css';
 
 function LaurelSvg({ flipped = false }: { flipped?: boolean }) {
@@ -710,6 +711,7 @@ export function HomePage() {
               <p>Keep refining as your goals and the market change.</p>
             </li>
           </ol>
+          <ArchitectureShowcase />
         </section>
 
         <section className="sec" id="ai">

@@ -14,8 +14,9 @@ const buildTimeEnv: Record<string, string | undefined> = {
 
 export function readConfig(env: Record<string, string | undefined> = buildTimeEnv): ClarityConfig {
   const raw = env.NEXT_PUBLIC_CLARITY_API_MODE;
+  const useSameOriginProxy = env === buildTimeEnv && typeof window !== 'undefined';
   return {
     mode: raw === 'mock' ? 'mock' : 'live',
-    baseUrl: (env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, ''),
+    baseUrl: useSameOriginProxy ? '' : (env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, ''),
   };
 }
